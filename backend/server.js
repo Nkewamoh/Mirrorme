@@ -30,6 +30,7 @@ app.use(express.urlencoded({ extended: true })); // to parse form data(urlencode
 
 
 // backend/server.js
+//testing
 app.use("/api/auth", authRoutes);
 app.use("/api/posts", postRoutes);
 app.use("/api/users", userRoutes);
