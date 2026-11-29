@@ -5,7 +5,7 @@ import bcrypt from "bcryptjs";
 export const signup = async (req,res) => {
     try{
 
-        const {username, fullName, email, password} = req.body ?? {};
+        const {username, fullName, email, password} = req.body ;
 
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -52,7 +52,7 @@ export const signup = async (req,res) => {
 
     } catch(error) {
         console.log(error.message);
-        res.status(500).json({error: `internal server error: ${error.message}`});
+        res.status(500).json({message: `internal server error: ${error.message}`});
     }
 }
 
@@ -80,7 +80,7 @@ export const login = async (req, res) => {
 
     } catch(error){
         console.log(error.message);
-        res.status(500).json({error: `internal server error: ${error.message}`});
+        res.status(500).json({message: `internal server error: ${error.message}`});
     }
     
     
@@ -93,7 +93,7 @@ export const logout = async (req, res) => {
 
     } catch(error){
         console.log(error.message);
-        res.status(500).json({error: `internal server error: ${error.message}`});
+        res.status(500).json({message: `internal server error: ${error.message}`});
     }
 }
 
@@ -104,7 +104,7 @@ export const getMe = async (req, res) => {
 
     }  catch(error){
         console.log(error.message);
-        res.status(500).json({error: `internal server error: ${error.message}`});
+        res.status(500).json({message: `internal server error: ${error.message}`});
     }
 
 }
