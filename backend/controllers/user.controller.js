@@ -72,13 +72,13 @@ export const getSuggestedUsers = async (req, res) => {
                 $match: {_id: {$ne : userId}}
             },
             {
-                $sample: {size : 20}
+                $sample: {size : 15}
             }
         ]);
 
-        const filteredUsers = users.filter( user => !usersFollowedByMe.following.includes(user));
+        const filteredUsers = users.filter( user => !usersFollowedByMe.following.includes(user._id));
 
-        const suggestedUsers = filteredUsers.slice(2,9);
+        const suggestedUsers = filteredUsers.slice(0,8);
         	  suggestedUsers.forEach((user) => (user.password = null));
 
          res.status(201).json(suggestedUsers);
