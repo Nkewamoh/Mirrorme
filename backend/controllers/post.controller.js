@@ -29,7 +29,7 @@ export const createPost = async (req, res) => {
 
     } catch (error) {
         console.log(error);
-        res.status(500).json({ error: "Internal server error" });
+        res.status(500).json({ message: "Internal server error" });
     }
 
 } 
@@ -58,7 +58,7 @@ export const createPost = async (req, res) => {
 
     } catch (error) {
         console.log(error);
-        res.status(500).json({ error: "Internal server error" });
+        res.status(500).json({ message: "Internal server error" });
     }
 } 
 
@@ -87,7 +87,7 @@ export const commentOnPost = async (req, res) => {
 
     } catch (error) {
         console.log(error);
-        res.status(500).json({ error: "Internal server error" });
+        res.status(500).json({ message: "Internal server error" });
     }
 }
 
@@ -134,7 +134,7 @@ export const likeUnlikePost = async (req, res) => {
 
     } catch (error) {
         console.log(error);
-        res.status(500).json({ error: "Internal server error" });
+        res.status(500).json({ message: "Internal server error" });
     }
 }
 
@@ -240,7 +240,7 @@ export const getUserPosts = async (req, res) => {
        
     } catch (error) {
 		console.log("Error in getLikedPosts controller: ", error);
-		res.status(500).json({ error: "Internal server error" });
+		res.status(500).json({ message: "Internal server error" });
 	}
 }
 
