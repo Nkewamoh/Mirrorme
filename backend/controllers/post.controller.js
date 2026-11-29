@@ -110,7 +110,7 @@ export const likeUnlikePost = async (req, res) => {
 
             const updatedLikes = post.likes.filter((id) => id.toString() !== userId.toString());
 
-            await post.save();
+           post.save();
             res.status(200).json(updatedLikes);
 
         } else{

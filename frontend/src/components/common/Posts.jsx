@@ -1,5 +1,6 @@
 import Post from "./Post";
 import PostSkeleton from "../skeletons/PostSkeleton";
+import { useEffect } from "react";
 
 
 
@@ -23,8 +24,8 @@ const Posts = (feedType) => {
 	const postEndPoint = getEndPoint();
 
 	
-	const {data: posts, isLoading, isRefetching} = useQuery({
-		queryKey: ["posts", feedType],
+	const {data: posts, isLoading, isRefetching, refetch} = useQuery({
+		queryKey: ["posts"],
 		queryFn: async() => {
 			try {
 				const res = await fetch(getEndPoint());
@@ -42,6 +43,10 @@ const Posts = (feedType) => {
 
 
 	});
+	useEffect( () => {
+		refetch();
+
+	},[feedType,refetch]);
 
 
 	return (

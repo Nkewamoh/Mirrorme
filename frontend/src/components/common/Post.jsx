@@ -12,15 +12,24 @@ import toast from "react-hot-toast";
 import LoadingSpinner from "./LoadingSpinner";
 
 const Post = ({ post }) => {
-	const [comment, setComment] = useState("");
-	const postOwner = post.user;
-	const isLiked = false;
-
 	// query client to update my post without user needing to refresh to see the changes
 	const queryClient = useQueryClient();
+	const {data :authUser} = useQuery({
+		queryKey: ['authUser']
+	});
+
+	const [comment, setComment] = useState("");
+	const postOwner = post.user;
+	const isLiked = post.likes.includes(authUser._id);
+
+	const isMyPost = authUser._id === post.user._id;
+
+	const formattedDate = "1h";
+
+	const isCommenting = false;
 
 
-	const {mutate: deletePost, isPending, error, isError} = useMutation({
+	const {mutate: deletePost, isPending} = useMutation({
 		mutationFn: async () => {
 			try {
 				const res  = await fetch(`/api/posts/delete/${post._id}`, {
@@ -44,15 +53,46 @@ const Post = ({ post }) => {
 		},
 	});
 
-	const {data :authUser, isLoading} = useQuery({
-		queryKey: ['authUser']
-	});
+	
 
-	const isMyPost = authUser._id === post.user._id;
+	 const {mutate: likePost, isPending: isLiking} = useMutation({
+		mutationFn: async () => {
+			try {
+				const res  = await fetch(`/api/posts/like/${post._id}`, {
+					method: "POST",
+					
+				});
+				const data = await res.json();
+				if(!res.ok) throw new Error(data.erorr || "Something Went Wrong");
+				return data;
 
-	const formattedDate = "1h";
 
-	const isCommenting = false;
+			} catch(error) {
+				console.error(error);
+				throw error
+			}
+		},
+		onSuccess: (updatedPost) => {
+			/* toast.success("Post deleted successfully");
+			queryClient.invalidateQueries({
+				queryKey: ['posts']
+			}) */
+		queryClient.setQueryData(['posts'], (oldData) => {
+		return	oldData.map( p => {
+				if ( p._id == post._id ){
+					return {...p, likes: updatedPost}
+				}
+				return p;
+			});
+		} );
+
+		},
+		onError: (error) => {
+			toast.error(error.message)
+		}
+	}); 
+
+	
 
 	const handleDeletePost = () => {
 		deletePost()
@@ -62,7 +102,10 @@ const Post = ({ post }) => {
 		e.preventDefault();
 	};
 
-	const handleLikePost = () => {};
+	const handleLikePost = () => {
+		if(isLiking) return;
+		likePost()
+	};
 
 	return (
 		<>
@@ -172,14 +215,15 @@ const Post = ({ post }) => {
 								<span className='text-sm text-slate-500 group-hover:text-green-500'>0</span>
 							</div>
 							<div className='flex gap-1 items-center group cursor-pointer' onClick={handleLikePost}>
-								{!isLiked && (
+								{isLiking && <LoadingSpinner size='sm' />}
+								{!isLiked && !isLiking && (
 									<FaRegHeart className='w-4 h-4 cursor-pointer text-slate-500 group-hover:text-pink-500' />
 								)}
-								{isLiked && <FaRegHeart className='w-4 h-4 cursor-pointer text-pink-500 ' />}
+								{isLiked && !isLiking && <FaRegHeart className='w-4 h-4 cursor-pointer text-pink-500 ' />}
 
 								<span
-									className={`text-sm text-slate-500 group-hover:text-pink-500 ${
-										isLiked ? "text-pink-500" : ""
+									className={`text-sm  group-hover:text-pink-500 ${
+										isLiked ? "text-pink-500" : "text-slate-500"
 									}`}
 								>
 									{post.likes.length}
