@@ -6,7 +6,7 @@ import { useEffect } from "react";
 
 import {useQuery} from "@tanstack/react-query"
 
-const Posts = (feedType) => {
+const Posts = ({feedType , userId, username}) => {
 
 	const getEndPoint = () => {
 		switch(feedType) {
@@ -16,6 +16,11 @@ const Posts = (feedType) => {
 
 		case "following":
 			return "/api/posts/following";
+		case "posts":
+			return `/api/posts/user/${username}`;
+
+		case "likes":
+			return `/api/posts/likes/${userId}`;
 		default: 
 		return "/api/posts/all"	
 	}
@@ -46,7 +51,7 @@ const Posts = (feedType) => {
 	useEffect( () => {
 		refetch();
 
-	},[feedType,refetch]);
+	},[feedType,refetch,username]);
 
 
 	return (

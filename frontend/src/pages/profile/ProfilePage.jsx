@@ -1,11 +1,14 @@
-import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import Posts from "../../components/common/Posts";
 import ProfileHeaderSkeleton from "../../components/skeletons/ProfileHeaderSkeleton";
 import EditProfileModal from "./EditProfileModal";
+import {POSTS} from "../../utils/db/dummy.js"
+import {formatMemberSinceDate} from "../../utils/date/index.js"
 
-import { POSTS } from "../../utils/db/dummy";
+
 
 import { FaArrowLeft } from "react-icons/fa6";
 import { IoCalendarOutline } from "react-icons/io5";
@@ -20,21 +23,35 @@ const ProfilePage = () => {
 	const coverImgRef = useRef(null);
 	const profileImgRef = useRef(null);
 
-	const isLoading = false;
+
 	const isMyProfile = true;
 
-	const user = {
-		_id: "1",
-		fullName: "John Doe",
-		username: "johndoe",
-		profileImg: "/avatars/boy2.png",
-		coverImg: "/cover.png",
-		bio: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-		link: "https://youtube.com/@asaprogrammer_",
-		following: ["1", "2", "3"],
-		followers: ["1", "2", "3"],
-	};
+	const {username} = useParams();
 
+	const {data: user, isLoading, isRefetching, refetch} = useQuery({
+		queryKey: ['userProfile'],
+		queryFn: async() => {
+			try {
+				const res = await fetch(`/api/users/profile/${username}`);
+
+				const data = res.json();
+				if(!res.ok) throw new Error(data.error || "Something went wrong");
+				return data;
+				
+			} catch (error) {
+				console.error(error);
+				throw error
+			}
+		}
+		
+
+	});
+
+	const memberSinceDate = formatMemberSinceDate(user?.createdAt);
+
+
+
+	
 	const handleImgChange = (e, state) => {
 		const file = e.target.files[0];
 		if (file) {
@@ -153,7 +170,7 @@ const ProfilePage = () => {
 									)}
 									<div className='flex gap-2 items-center'>
 										<IoCalendarOutline className='w-4 h-4 text-slate-500' />
-										<span className='text-sm text-slate-500'>Joined July 2021</span>
+										<span className='text-sm text-slate-500'>{memberSinceDate}</span>
 									</div>
 								</div>
 								<div className='flex gap-2'>
@@ -190,7 +207,7 @@ const ProfilePage = () => {
 						</>
 					)}
 
-					<Posts />
+					<Posts username={username} userId={user?._id} feedType={feedType}  />
 				</div>
 			</div>
 		</>
