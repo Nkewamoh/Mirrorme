@@ -7,6 +7,8 @@ import ProfileHeaderSkeleton from "../../components/skeletons/ProfileHeaderSkele
 import EditProfileModal from "./EditProfileModal";
 import {POSTS} from "../../utils/db/dummy.js"
 import {formatMemberSinceDate} from "../../utils/date/index.js"
+import useFollow from "../../hooks/useFollow.jsx";
+import LoadingSpinner from "../../components/common/LoadingSpinner.jsx";
 
 
 
@@ -23,8 +25,7 @@ const ProfilePage = () => {
 	const coverImgRef = useRef(null);
 	const profileImgRef = useRef(null);
 
-
-	const isMyProfile = true;
+	
 
 	const {username} = useParams();
 
@@ -47,7 +48,20 @@ const ProfilePage = () => {
 
 	});
 
+	useEffect( () => {
+		refetch()
+	},[username, refetch])
+
 	const memberSinceDate = formatMemberSinceDate(user?.createdAt);
+	// call query client here
+	const {follow, isPending} = useFollow();
+	const {data: authUser} = useQuery({queryKey: ['authUser']});
+	const isMyProfile = authUser?._id == user?._id;
+
+	
+
+	// recall in useFollow hook authuser is invalidated with follow() so it updates its following array
+	const amiFollowing = authUser?.following.includes(user?._id); 
 
 
 
@@ -68,10 +82,10 @@ const ProfilePage = () => {
 		<>
 			<div className='flex-[4_4_0]  border-r border-gray-700 min-h-screen '>
 				{/* HEADER */}
-				{isLoading && <ProfileHeaderSkeleton />}
-				{!isLoading && !user && <p className='text-center text-lg mt-4'>User not found</p>}
+				{isLoading && isRefetching && <ProfileHeaderSkeleton />}
+				{!isLoading && !isRefetching && !user && <p className='text-center text-lg mt-4'>User not found</p>}
 				<div className='flex flex-col'>
-					{!isLoading && user && (
+					{!isLoading && !isRefetching && user && (
 						<>
 							<div className='flex gap-10 px-4 py-2 items-center'>
 								<Link to='/'>
@@ -130,9 +144,11 @@ const ProfilePage = () => {
 								{!isMyProfile && (
 									<button
 										className='btn btn-outline rounded-full btn-sm'
-										onClick={() => alert("Followed successfully")}
+										onClick={() => follow(user?._id)}
 									>
-										Follow
+										{isPending && <LoadingSpinner size="sm"/>}
+										{!isPending && !amiFollowing && 'Follow'}
+										{!isPending && amiFollowing && 'unFollow'}
 									</button>
 								)}
 								{(coverImg || profileImg) && (
