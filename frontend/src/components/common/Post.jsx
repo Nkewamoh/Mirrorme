@@ -5,6 +5,7 @@ import { FaRegBookmark } from "react-icons/fa6";
 import { FaTrash } from "react-icons/fa";
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import {formatPostDate } from "../../utils/date/index.js"
 
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -24,7 +25,7 @@ const Post = ({ post }) => {
 
 	const isMyPost = authUser._id === post.user._id;
 
-	const formattedDate = "1h";
+	const formattedDate = formatPostDate(post.createdAt);
 
 	const isCommenting = false;
 
@@ -92,6 +93,35 @@ const Post = ({ post }) => {
 		}
 	}); 
 
+	const {mutate: commentPost , isPending: isCommentin} = useMutation({
+		mutationFn: async ({text: comment}) => {
+			try {
+				const res  = await fetch(`/api/posts/comment/${post._id}`, {
+					method: "POST",
+					headers: {
+						"Content-Type" : "application/json"
+					},
+					body: JSON.stringify({text: comment})
+					
+				});
+				const data = await res.json();
+				if(!res.ok) throw new Error(data.erorr || "Something Went Wrong")
+
+
+			} catch(error) {
+				console.error(error);
+				throw error
+			}
+		},
+		onSuccess: () => {
+			
+			queryClient.invalidateQueries({
+				queryKey: ['posts']
+			})
+		},
+	});
+
+
 	
 
 	const handleDeletePost = () => {
@@ -100,6 +130,8 @@ const Post = ({ post }) => {
 
 	const handlePostComment = (e) => {
 		e.preventDefault();
+		if(isCommentin) return;
+		commentPost({text: comment})
 	};
 
 	const handleLikePost = () => {
