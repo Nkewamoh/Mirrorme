@@ -18,8 +18,8 @@ const useFollow = () => {
                 
             }
         },
-        onSuccess: () => {
-            Promise.all([
+        onSuccess: async () => {
+           await Promise.all([
                 queryClient.invalidateQueries({ queryKey: ['suggestedUsers']}), queryClient.invalidateQueries({  queryKey: ['authUser']})
             ])
         }

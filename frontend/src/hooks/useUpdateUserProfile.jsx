@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 const useUpdateUserProfile = () => {
     const queryClient = useQueryClient();
 
-    const {mutate: updateProfile, isPending: isUpdatingProfile} = useMutation({
+    const {mutateAsync: updateProfile, isPending: isUpdatingProfile} = useMutation({
 		
 			mutationFn: async (formData) => {
 				try {
@@ -22,9 +22,13 @@ const useUpdateUserProfile = () => {
 			throw error
 		}
 			},
-			onSuccess: () => {
-				toast.success("profile updated successfully")
-				Promise.all(queryClient.invalidateQueries({ queryKey: ["posts"]}),[queryClient.invalidateQueries({queryKey: ['userProfile']})], queryClient.invalidateQueries({queryKey: ['authUser']}))
+			onSuccess: async () => {
+				toast.success("profile updated successfully");
+				await Promise.all([
+  queryClient.invalidateQueries({ queryKey: ["posts"] }),
+  queryClient.invalidateQueries({ queryKey: ["userProfile"] }),
+  queryClient.invalidateQueries({ queryKey: ["authUser"] }),
+])
 			},
 			onError: (error) => {
 				toast.error(error.message)
