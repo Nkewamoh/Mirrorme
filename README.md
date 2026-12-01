@@ -4,7 +4,8 @@ Mirrorme is a social media learning project inspired by Twitter/Xâ€™s layout. Iâ
 
 This is an independent educational project and is not affiliated with Twitter or X.
 
-<img width="1920" height="1080" alt="Screenshot (83)" src="https://github.com/user-attachments/assets/9ffa4eaf-7745-4882-a82e-75455aa8cb32" />
+<img width="1920" height="1019" alt="Screenshot (83)" src="https://github.com/user-attachments/assets/6fc81f1a-a791-4868-9297-e8c0161286eb" />
+
 
 
 ## Features
