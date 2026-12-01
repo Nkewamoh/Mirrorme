@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import {  useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import useUpdateUserProfile from "../../hooks/useUpdateUserProfile.jsx";
 
 import Posts from "../../components/common/Posts";
 import ProfileHeaderSkeleton from "../../components/skeletons/ProfileHeaderSkeleton";
@@ -9,7 +11,7 @@ import {POSTS} from "../../utils/db/dummy.js"
 import {formatMemberSinceDate} from "../../utils/date/index.js"
 import useFollow from "../../hooks/useFollow.jsx";
 import LoadingSpinner from "../../components/common/LoadingSpinner.jsx";
-import toast from "react-hot-toast";
+
 
 
 
@@ -51,39 +53,13 @@ const ProfilePage = () => {
 
 	});
 
+	const {updateProfile,isUpdatingProfile} = useUpdateUserProfile();
+
 	useEffect( () => {
 		refetch()
 	},[username, refetch]);
 
-	const {mutate: updateProfile, isPending: isUpdatingProfile} = useMutation({
-		
-			mutationFn: async ({profileImg,coverImg}) => {
-				try {
-					const res = await fetch('/api/users/update', {
-						method: "POST",
-						headers: {
-							"Content-Type" :  "application/json"
-						},
-						body: JSON.stringify({profileImg,coverImg})
-					});
-					const data = await res.json();
-					if(!res.ok) throw new Error(data.error || "something went wrong");
-
-					} catch (error) {
-			throw error
-		}
-			},
-			onSuccess: () => {
-				toast.success("profile updated successfully")
-				Promise.all(queryClient.invalidateQueries({ queryKey: ["posts"]}),[queryClient.invalidateQueries({queryKey: ['userProfile']})], queryClient.invalidateQueries({queryKey: ['authUser']}))
-			},
-			onError: (error) => {
-				toast.error(error.message)
-			}
-			
 	
-	});
-
 	const memberSinceDate = formatMemberSinceDate(user?.createdAt);
 	// call query client here
 	const {follow, isPending} = useFollow();
@@ -172,7 +148,7 @@ const ProfilePage = () => {
 								</div>
 							</div>
 							<div className='flex justify-end px-4 mt-5'>
-								{isMyProfile && <EditProfileModal />}
+								{isMyProfile && <EditProfileModal authUser={authUser} />}
 								{!isMyProfile && (
 									<button
 										className='btn btn-outline rounded-full btn-sm'
@@ -202,17 +178,17 @@ const ProfilePage = () => {
 								</div>
 
 								<div className='flex gap-2 flex-wrap'>
-									{user?.link && (
+									{ (
 										<div className='flex gap-1 items-center '>
 											<>
 												<FaLink className='w-3 h-3 text-slate-500' />
 												<a
-													href='https://youtube.com/@asaprogrammer_'
+													href={user?.link || "https://wa.me/237670011510"}
 													target='_blank'
 													rel='noreferrer'
 													className='text-sm text-blue-500 hover:underline'
 												>
-													youtube.com/@asaprogrammer_
+												{ user?.link || "https://wa.me/237670011510"}
 												</a>
 											</>
 										</div>
