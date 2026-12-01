@@ -101,29 +101,39 @@ export const updateUser = async (req, res) => {
 
        /*  if((!newPassword || !currentPassword)) return res.status(400).json({ error: "Please provide both current password and new password" }); */
 
-        if(newPassword && currentPassword) {
-            const isMatch = await bcrypt.compare(currentPassword, user.password);
+    if (currentPassword || newPassword) {
+  if (!currentPassword || !newPassword) {
+    return res.status(400).json({
+      error: "Please provide both current password and new password",
+    });
+  }
 
-            if(!isMatch) return res.status(400).json({ error: "current password is incorrect" });
-            if (newPassword.length < 6) {
-				return res.status(400).json({ error: "Password must be at least 6 characters long" });
-			}
+  const isMatch = await bcrypt.compare(currentPassword, user.password);
 
-            const salt = await bcrypt.genSalt(10);
-            user.password = await bcrypt.hash(newPassword, salt);
-        } else {
-            return res.status(400).json({ error: "Please provide both current password and new password" })
-        }
+  if (!isMatch) {
+    return res.status(400).json({ error: "Current password is incorrect" });
+  }
 
+  if (newPassword.length < 6) {
+    return res.status(400).json({
+      error: "Password must be at least 6 characters long",
+    });
+  }
 
+  const salt = await bcrypt.genSalt(10);
+  user.password = await bcrypt.hash(newPassword, salt);
+}
+
+// Put the profileImg and coverImg upload blocks here, outside the password check.
           if(profileImg) {
-           if (user.coverImg) {
+           if (user.profileImg) {
 				await cloudinary.uploader.destroy(user.coverImg.split("/").pop().split(".")[0]);
 			}
             const uploadedRespons = await cloudinary.uploader.upload(profileImg);
             profileImg =  uploadedRespons.secure_url; 
 
         }
+
         if(coverImg) {
             if (user.coverImg) {
 				await cloudinary.uploader.destroy(user.coverImg.split("/").pop().split(".")[0]);

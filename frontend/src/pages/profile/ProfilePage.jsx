@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {  useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import Posts from "../../components/common/Posts";
 import ProfileHeaderSkeleton from "../../components/skeletons/ProfileHeaderSkeleton";
@@ -9,6 +9,8 @@ import {POSTS} from "../../utils/db/dummy.js"
 import {formatMemberSinceDate} from "../../utils/date/index.js"
 import useFollow from "../../hooks/useFollow.jsx";
 import LoadingSpinner from "../../components/common/LoadingSpinner.jsx";
+import toast from "react-hot-toast";
+
 
 
 
@@ -18,6 +20,7 @@ import { FaLink } from "react-icons/fa";
 import { MdEdit } from "react-icons/md";
 
 const ProfilePage = () => {
+	const queryClient = useQueryClient();
 	const [coverImg, setCoverImg] = useState(null);
 	const [profileImg, setProfileImg] = useState(null);
 	const [feedType, setFeedType] = useState("posts");
@@ -50,7 +53,36 @@ const ProfilePage = () => {
 
 	useEffect( () => {
 		refetch()
-	},[username, refetch])
+	},[username, refetch]);
+
+	const {mutate: updateProfile, isPending: isUpdatingProfile} = useMutation({
+		
+			mutationFn: async ({profileImg,coverImg}) => {
+				try {
+					const res = await fetch('/api/users/update', {
+						method: "POST",
+						headers: {
+							"Content-Type" :  "application/json"
+						},
+						body: JSON.stringify({profileImg,coverImg})
+					});
+					const data = await res.json();
+					if(!res.ok) throw new Error(data.error || "something went wrong");
+
+					} catch (error) {
+			throw error
+		}
+			},
+			onSuccess: () => {
+				toast.success("profile updated successfully")
+				Promise.all(queryClient.invalidateQueries({ queryKey: ["posts"]}),[queryClient.invalidateQueries({queryKey: ['userProfile']})], queryClient.invalidateQueries({queryKey: ['authUser']}))
+			},
+			onError: (error) => {
+				toast.error(error.message)
+			}
+			
+	
+	});
 
 	const memberSinceDate = formatMemberSinceDate(user?.createdAt);
 	// call query client here
@@ -154,9 +186,10 @@ const ProfilePage = () => {
 								{(coverImg || profileImg) && (
 									<button
 										className='btn btn-primary rounded-full btn-sm text-white px-4 ml-2'
-										onClick={() => alert("Profile updated successfully")}
+										onClick={() => updateProfile({profileImg,coverImg})}
 									>
-										Update
+										{isUpdatingProfile && <LoadingSpinner size="sm"/>}
+										{!isUpdatingProfile && "update"}
 									</button>
 								)}
 							</div>
